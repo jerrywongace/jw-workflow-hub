@@ -1,0 +1,58 @@
+{
+  "name": "jw_webhook_incident_router",
+  "meta": {
+    "owner": "jerrywongace",
+    "version": "1.0.0"
+  },
+  "nodes": [
+    {
+      "id": "trigger-alert-webhook",
+      "name": "Incident Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jw-ops-incident",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "switch-severity",
+      "name": "Route by Severity",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [280, 0],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"severity\"]}}",
+              "operation": "equals",
+              "value2": "CRITICAL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notify-feishu",
+      "name": "Dispatch Signed Feishu Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [560, -80],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.FEISHU_WEBHOOK_URL}}"
+      }
+    }
+  ],
+  "connections": {
+    "Incident Webhook": {
+      "main": [[{"node": "Route by Severity", "type": "main", "index": 0}]]
+    },
+    "Route by Severity": {
+      "main": [[{"node": "Dispatch Signed Feishu Alert", "type": "main", "index": 0}]]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+app:
+  description: 'Classify internal IT/Ops tickets into P1/P2/P3 and route to owner queue'
+  icon: '🚦'
+  icon_background: '#FEF3C7'
+  mode: workflow
+  name: jw_ticket_triage_router
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - name: TICKET_QUEUE_ENDPOINT
+      value: '${TICKET_QUEUE_ENDPOINT}'
+  features:
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: true
+  graph:
+    nodes:
+      - id: start-1
+        data:
+          title: Ticket Payload
+          type: start
+      - id: classifier-1
+        data:
+          title: Severity Classifier
+          type: question-classifier
+      - id: branch-p1
+        data:
+          title: Escalate P1 Alert
+          type: http-request
+      - id: end-1
+        data:
+          title: End
+          type: end

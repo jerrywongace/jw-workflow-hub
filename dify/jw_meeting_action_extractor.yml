@@ -1,0 +1,41 @@
+app:
+  description: 'Extract structured owners, deadlines, and risks from meeting transcripts'
+  icon: '📝'
+  icon_background: '#EEF2FF'
+  mode: workflow
+  name: jw_meeting_action_extractor
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - name: WEBHOOK_NOTIFY_URL
+      value: '${FEISHU_WEBHOOK_URL}'
+  features:
+    file_upload:
+      enabled: true
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: true
+  graph:
+    nodes:
+      - id: start-1
+        data:
+          title: Transcript Input
+          type: start
+      - id: llm-extract-1
+        data:
+          title: Action Item JSON Extractor
+          type: llm
+      - id: http-notify-1
+        data:
+          title: Dispatch Summary
+          type: http-request
+      - id: end-1
+        data:
+          title: End
+          type: end

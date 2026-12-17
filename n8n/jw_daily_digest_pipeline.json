@@ -1,0 +1,51 @@
+{
+  "name": "jw_daily_digest_pipeline",
+  "meta": {
+    "owner": "jerrywongace",
+    "version": "1.0.0"
+  },
+  "nodes": [
+    {
+      "id": "cron-morning",
+      "name": "Weekday Morning Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 9 * * 1-5" }]
+        }
+      }
+    },
+    {
+      "id": "fetch-metrics",
+      "name": "Fetch Internal Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [280, 0],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.INTERNAL_METRICS_URL}}"
+      }
+    },
+    {
+      "id": "post-digest",
+      "name": "Send Daily Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [560, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.FEISHU_WEBHOOK_URL}}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekday Morning Trigger": {
+      "main": [[{"node": "Fetch Internal Metrics", "type": "main", "index": 0}]]
+    },
+    "Fetch Internal Metrics": {
+      "main": [[{"node": "Send Daily Digest", "type": "main", "index": 0}]]
+    }
+  }
+}
